@@ -6,8 +6,10 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
   1.9.x (last tested: 1.9.15)
   1.8.x
   1.7.x (last tested: 1.7.10)
-  1.6.x
-安装环境： centos 6/7
+  1.6.x  
+
+安装环境： centos 6/7  
+
 安装方式：
 1 安装LuaJIT-2.1.0
 wget http://luajit.org/download/LuaJIT-2.1.0-beta3.tar.gz
@@ -24,7 +26,7 @@ export LUAJIT_INC=/usr/local/include/luajit-2.1
  git clone https://github.com/openresty/lua-nginx-module.git
  tar -zxvf nginx-1.12.2.tar.gz
  # 编译的模块和参数必须包含，如果你有其他的模块和参数要添加，请依次添加进去即可。
- cd nginx-1.12.2/   &&  ./configure  --prefix=/usr/local/nginx --with-http_ssl_module --add-module=/opt/soft/ngx_devel_kit --add-module=/opt/soft/lua-nginx-module --with-ld-opt=-Wl,-rpath,/usr/local/lib && make && make install
+cd nginx-1.12.2/   &&  ./configure  --prefix=/usr/local/nginx --with-http_ssl_module --add-module=/opt/soft/ngx_devel_kit --add-module=/opt/soft/lua-nginx-module --with-ld-opt=-Wl,-rpath,/usr/local/lib && make && make install
 3  创建存放Ngx_Lua模块和代码的目录：
 # 用来存放第三方Ngx_Lua模块
 mkdir -p /usr/local/nginx/conf/lua_modules/
