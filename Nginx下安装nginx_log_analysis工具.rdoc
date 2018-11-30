@@ -57,7 +57,7 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     cp -pR lua-resty-random/lib/resty/ /opt/nginx/lua_modules/
   
   5 csjon 安装
-    wget https:codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
+    wget https://codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
     tar -zxvf cjson-2.1.0.6.tar.gz 
     cd lua-cjson-2.1.0.6
     # 因为使用的是 luajit-2.1，所以cjson编译的时候需要修改下LUA_INCLUDE_DIR的目录，请按照下面操作，找到LUA_INCLUDE_DIR，修改成如下配置 vim Makefile
