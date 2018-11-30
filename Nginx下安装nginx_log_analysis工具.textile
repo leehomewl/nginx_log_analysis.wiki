@@ -7,3 +7,62 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
   1.8.x
   1.7.x (last tested: 1.7.10)
   1.6.x
+安装环境： centos 6/7
+安装方式：
+1 安装LuaJIT-2.1.0
+wget http://luajit.org/download/LuaJIT-2.1.0-beta3.tar.gz
+tar -zxvf LuaJIT-2.1.0-beta3.tar.gz
+cd  LuaJIT-2.1.0-beta3
+make
+make install
+export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+export LUAJIT_LIB=/usr/local/lib    
+export LUAJIT_INC=/usr/local/include/luajit-2.1
+2 安装 Nginx 和 Ngx_Lua:
+ wget http://nginx.org/download/nginx-1.12.2.tar.gz
+ git clone https://github.com/simpl/ngx_devel_kit.git
+ git clone https://github.com/openresty/lua-nginx-module.git
+ tar -zxvf nginx-1.12.2.tar.gz
+ # 编译的模块和参数必须包含，如果你有其他的模块和参数要添加，请依次添加进去即可。
+ cd nginx-1.12.2/   &&  ./configure  --prefix=/usr/local/nginx --with-http_ssl_module --add-module=/opt/soft/ngx_devel_kit --add-module=/opt/soft/lua-nginx-module --with-ld-opt=-Wl,-rpath,/usr/local/lib && make && make install
+3  创建存放Ngx_Lua模块和代码的目录：
+# 用来存放第三方Ngx_Lua模块
+mkdir -p /usr/local/nginx/conf/lua_modules/
+# 用来存放日志收集的lua代码
+mkdir -p /usr/local/nginx/conf/lua/
+# 用来存放c模块的目录
+mkdir -p  /usr/local/nginx/conf/c_package/
+
+4 下载所需要的依赖包：
+#####  lua-resty-random它依赖openssl ，所以nginx需要开启--with-http_ssl_module
+git clone https://github.com/bungle/lua-resty-random.git  
+git clone https://github.com/cloudflare/lua-resty-logger-socket.git
+git clone https://github.com/pintsized/lua-resty-http.git
+git clone https://github.com/openresty/lua-resty-lrucache.git
+git clone https://github.com/openresty/lua-resty-mysql.git
+
+####将依赖包拷贝到对应的 nginx配置中lua_package_path 指定的位置：
+cp -pR lua-resty-http/lib/resty/  /usr/local/nginx/conf/lua_modules/
+cp -pR lua-resty-logger-socket/lib/resty/ /usr/local/nginx/conf/lua_modules/
+cp -pR lua-resty-lrucache/lib/resty/ /usr/local/nginx/conf/lua_modules/
+cp -pR lua-resty-mysql/lib/resty/ /usr/local/nginx/conf/lua_modules/
+cp -pR lua-resty-random/lib/resty/ /usr/local/nginx/conf/lua_modules/
+
+5 csjon 安装
+wget https://codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
+tar -zxvf cjson-2.1.0.6.tar.gz 
+cd lua-cjson-2.1.0.6
+#因为使用的是 luajit-2.1，所以cjson编译的时候需要修改下LUA_INCLUDE_DIR的目录，请按照下面操作，找到LUA_INCLUDE_DIR，修改成如下配置
+vim Makefile
+----------------------------------------------------
+CJSON_CFLAGS =      -fpic
+CJSON_LDFLAGS =     -shared
+LUA_INCLUDE_DIR ?=   $(PREFIX)/include/luajit-2.1
+LUA_CMODULE_DIR ?=   $(PREFIX)/lib/lua/$(LUA_VERSION)
+LUA_MODULE_DIR ?=    $(PREFIX)/share/lua/$(LUA_VERSION)
+LUA_BIN_DIR ?=       $(PREFIX)/bin
+--------------------------------------------------------
+#修改保存后，继续编译，然后拷贝到指定的c模块的目录
+make
+cp cjson.so /usr/local/nginx/conf/c_package/
+
