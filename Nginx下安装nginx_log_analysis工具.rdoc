@@ -9,7 +9,7 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
   1.6.x  
 
 安装环境： 
-  centos 6/7  
+  Linux系统
 
 安装方式：
   1 安装LuaJIT-2.1.0
