@@ -32,13 +32,14 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
   
   3 创建存放Ngx_Lua模块和代码的目录：
     #用来存放第三方resty模块:
-    mkdir -p /usr/local/nginx/conf/lua_modules/
+    mkdir -p /opt/nginx/lua_modules/
     #用来存放日志收集的lua代码:
-    mkdir -p /usr/local/nginx/conf/lua/
+    mkdir -p /opt/nginx/lua/
     #用来存放c模块的目录:
-    mkdir -p  /usr/local/nginx/conf/c_package/
+    mkdir -p  /opt/nginx/c_modules/
   
   4 下载所需要的依赖包：
+    # 如果你的Nginx已经使用过下面的包了，就不需要进行安装，如果没有安装过，请安装。
     # lua-resty-random它依赖openssl ，所以nginx需要开启--with-http_ssl_module
     git clone https:github.com/bungle/lua-resty-random.git  
     git clone https:github.com/cloudflare/lua-resty-logger-socket.git
@@ -47,11 +48,11 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     git clone https:github.com/openresty/lua-resty-mysql.git
   
     # 将依赖包拷贝到对应的 nginx配置中lua_package_path 指定的位置：
-    cp -pR lua-resty-http/lib/resty/  /usr/local/nginx/conf/lua_modules/
-    cp -pR lua-resty-logger-socket/lib/resty/ /usr/local/nginx/conf/lua_modules/
-    cp -pR lua-resty-lrucache/lib/resty/ /usr/local/nginx/conf/lua_modules/
-    cp -pR lua-resty-mysql/lib/resty/ /usr/local/nginx/conf/lua_modules/
-    cp -pR lua-resty-random/lib/resty/ /usr/local/nginx/conf/lua_modules/
+    cp -pR lua-resty-http/lib/resty/  /opt/nginx/conf/lua_modules/
+    cp -pR lua-resty-logger-socket/lib/resty/ /opt/nginx/conf/lua_modules/
+    cp -pR lua-resty-lrucache/lib/resty/ /opt/nginx/conf/lua_modules/
+    cp -pR lua-resty-mysql/lib/resty/ /opt/nginx/conf/lua_modules/
+    cp -pR lua-resty-random/lib/resty/ /opt/nginx/conf/lua_modules/
   
   5 csjon 安装
     wget https:codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
@@ -64,5 +65,5 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     #修改保存后，继续编译，然后拷贝到指定的c模块的目录
     make
     #拷贝到指定的c模块路径
-    cp cjson.so /usr/local/nginx/conf/c_package/
+    cp cjson.so /opt/nginx/c_modules/
 
