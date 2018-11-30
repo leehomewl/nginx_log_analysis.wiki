@@ -50,11 +50,11 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     git clone https://github.com/openresty/lua-resty-mysql.git
   
     # 将依赖包拷贝到对应的 nginx配置中lua_package_path 指定的位置：
-    cp -pR lua-resty-http/lib/resty/  /opt/nginx/conf/lua_modules/
-    cp -pR lua-resty-logger-socket/lib/resty/ /opt/nginx/conf/lua_modules/
-    cp -pR lua-resty-lrucache/lib/resty/ /opt/nginx/conf/lua_modules/
-    cp -pR lua-resty-mysql/lib/resty/ /opt/nginx/conf/lua_modules/
-    cp -pR lua-resty-random/lib/resty/ /opt/nginx/conf/lua_modules/
+    cp -pR lua-resty-http/lib/resty/  /opt/nginx/lua_modules/
+    cp -pR lua-resty-logger-socket/lib/resty/ /opt/nginx/lua_modules/
+    cp -pR lua-resty-lrucache/lib/resty/ /opt/nginx/lua_modules/
+    cp -pR lua-resty-mysql/lib/resty/ /opt/nginx/lua_modules/
+    cp -pR lua-resty-random/lib/resty/ /opt/nginx/lua_modules/
   
   5 csjon 安装
     wget https:codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
