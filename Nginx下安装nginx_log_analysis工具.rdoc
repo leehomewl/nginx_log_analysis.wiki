@@ -13,9 +13,8 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
 
 安装方式：
   1 安装LuaJIT-2.1.0
-    wget http://luajit.org/download/LuaJIT-2.1.0-beta3.tar.gz
-    tar -zxvf LuaJIT-2.1.0-beta3.tar.gz
-    cd  LuaJIT-2.1.0-beta3
+    git clone https://github.com/openresty/luajit2.git
+    cd luajit2/
     make
     make install
     export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
