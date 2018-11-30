@@ -43,11 +43,11 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
   4 下载所需要的依赖包：
     # 如果你的Nginx已经使用过下面的包了，就不需要进行安装，如果没有安装过，请安装。
     # lua-resty-random它依赖openssl ，所以nginx需要开启--with-http_ssl_module
-    git clone https:github.com/bungle/lua-resty-random.git  
-    git clone https:github.com/cloudflare/lua-resty-logger-socket.git
-    git clone https:github.com/pintsized/lua-resty-http.git
-    git clone https:github.com/openresty/lua-resty-lrucache.git
-    git clone https:github.com/openresty/lua-resty-mysql.git
+    git clone https://github.com/bungle/lua-resty-random.git  
+    git clone https://github.com/cloudflare/lua-resty-logger-socket.git
+    git clone https://github.com/pintsized/lua-resty-http.git
+    git clone https://github.com/openresty/lua-resty-lrucache.git
+    git clone https://github.com/openresty/lua-resty-mysql.git
   
     # 将依赖包拷贝到对应的 nginx配置中lua_package_path 指定的位置：
     cp -pR lua-resty-http/lib/resty/  /opt/nginx/conf/lua_modules/
