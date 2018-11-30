@@ -52,16 +52,10 @@ cp -pR lua-resty-random/lib/resty/ /usr/local/nginx/conf/lua_modules/
 wget https://codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.6 -O cjson-2.1.0.6.tar.gz
 tar -zxvf cjson-2.1.0.6.tar.gz 
 cd lua-cjson-2.1.0.6
-#因为使用的是 luajit-2.1，所以cjson编译的时候需要修改下LUA_INCLUDE_DIR的目录，请按照下面操作，找到LUA_INCLUDE_DIR，修改成如下配置
-vim Makefile
-----------------------------------------------------
-CJSON_CFLAGS =      -fpic
-CJSON_LDFLAGS =     -shared
+#因为使用的是 luajit-2.1，所以cjson编译的时候需要修改下LUA_INCLUDE_DIR的目录，请按照下面操作，找到LUA_INCLUDE_DIR，修改成如下配置vim Makefile
+
 LUA_INCLUDE_DIR ?=   $(PREFIX)/include/luajit-2.1
-LUA_CMODULE_DIR ?=   $(PREFIX)/lib/lua/$(LUA_VERSION)
-LUA_MODULE_DIR ?=    $(PREFIX)/share/lua/$(LUA_VERSION)
-LUA_BIN_DIR ?=       $(PREFIX)/bin
---------------------------------------------------------
+
 #修改保存后，继续编译，然后拷贝到指定的c模块的目录
 make
 cp cjson.so /usr/local/nginx/conf/c_package/
