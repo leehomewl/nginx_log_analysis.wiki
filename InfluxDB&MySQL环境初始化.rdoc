@@ -1,0 +1,45 @@
+1 安装 Influxdb 时序数据库：
+  # 对于每秒日志1w+的服务，Influxdb的存储建议使用ssd硬盘，性能更出色。
+  wget https://dl.influxdata.com/influxdb/releases/influxdb-1.7.1.x86_64.rpm
+  sudo yum localinstall influxdb-1.7.1.x86_64.rpm
+2 设置Influxdb 基本参数，开启udp模式:
+  vim /etc/influxdb/influxdb.conf 
+  #找到 [[udp]]，修改成如下：
+  [[udp]]
+     enabled = true
+     bind-address = ":8911"
+     database = "nginx"
+     retention-policy = ""
+     batch-size = 50000
+     batch-pending = 10
+     batch-timeout = "2s"
+     read-buffer = 0
+
+3 Influxdb  机器的 udp内核优化：
+  net.core.rmem_max=36214400
+  net.core.rmem_default=36214400
+4 Influxdb 保留策略的初始化
+  #保留策略是用来确认Nginx日志保留在Influxdb的时间，超过这个时间数据会被丢弃
+  # 启动Influxdb 
+  service influxdb start
+  # 登入Influxdb 
+  influx -precision rfc3339
+  # 创建所需的数据库
+  create database nginx
+  show databases
+  # 对创建的数据库设置保留策略，设置默认的保留策略是1个小时，Nginx的实时日志使用的是1个小时，其他的连续查询（定时执行sql分析出来的Nginx日志报表数据）设置一个30天的保留策略，用来存放计算的数据制作图表，报警和趋势图。
+  # 设置建议： 默认的保留策略对Nginx的实时日志存储有较大的控制，如果日志每小时小于1亿条的可以适当增加保留的时间
+  CREATE RETENTION POLICY "1h" ON "nginx" DURATION 1h REPLICATION 1 DEFAULT
+  CREATE RETENTION POLICY "cq_data_expires" ON "nginx" DURATION 30d REPLICATION  1
+  SHOW RETENTION POLICIES ON nginx
+
+5 MySQL初始化：
+  #MySQL属于定时获取数据，不会占用服务资源，给个最小的使用环境即可，下面是创建数据库和表
+  create database nginx  CHARACTER SET = 'utf8'  COLLATE = 'utf8_general_ci';
+  USE nginx;
+  CREATE TABLE nginx_var_information(    
+    uri_type VARCHAR(20) NOT NULL,  
+    host VARCHAR(50) NOT NULL,  
+    uri  VARCHAR(200) NOT NULL,  
+    PRIMARY KEY (host,uri)
+  );
