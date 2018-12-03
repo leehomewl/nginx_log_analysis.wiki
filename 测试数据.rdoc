@@ -17,4 +17,15 @@
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
 3 测试验证：
   #数据插入后，请确认Nginx/OpenResty的服务器是否有权限访问Influxdb 和 MySQL ，如果权限正常，可以进行验证
-  # 绑定host验证
+  #访问
+  curl  'http://127.0.0.1:80/'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b/123?test=1'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/a_pcre/axcs123s?test=2&h=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b_pcre/v123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/asd123.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/axms.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/abcc.json'  -H 'Host: test2.ngx_lua.com'  
+  curl  'http://127.0.0.1:80/abc'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3xxxxx'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3'  -H 'Host: test3.ngx_lua.com'
