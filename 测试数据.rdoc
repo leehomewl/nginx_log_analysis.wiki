@@ -29,3 +29,8 @@
   curl  'http://127.0.0.1:80/'  -H 'Host: test3.ngx_lua.com'
   curl  'http://127.0.0.1:80/test3xxxxx'  -H 'Host: test3.ngx_lua.com'
   curl  'http://127.0.0.1:80/test3'  -H 'Host: test3.ngx_lua.com'
+ 
+
+  curl  'http://127.0.0.1:80/xx?sa=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/axx?sa=121123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/bxx?sa=12assd'  -H 'Host: test1.ngx_lua.com'  
