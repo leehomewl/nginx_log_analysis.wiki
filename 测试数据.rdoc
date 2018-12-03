@@ -1,13 +1,17 @@
-在MySQL创建一个账号：
-GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP 
-ON nginx.* TO nginx_test@localhost IDENTIFIED BY 'ngx123456'; 
+
+1 在MySQL创建一个测试账号：
+  GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP 
+  ON nginx.* TO nginx_test@localhost IDENTIFIED BY 'ngx123456'; 
 
 
-插入测试数据：
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ( 'precise','test1.ngx_lua.com','/');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b/[0-9]+');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/a_pcre/[0-9a-zA-Z_-]+');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b_pcre/v[0-9]+');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test1.ngx_lua.com','/a/');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
-INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
+2 插入测试数据：
+  # 插入的数据中，precise 代表URI要精确匹配，
+  # regex代表URI要正则匹配，
+  # wildcard代表URI要通配符匹配，适合匹配目录。
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ( 'precise','test1.ngx_lua.com','/');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b/[0-9]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/a_pcre/[0-9a-zA-Z_-]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b_pcre/v[0-9]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test1.ngx_lua.com','/a/');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
