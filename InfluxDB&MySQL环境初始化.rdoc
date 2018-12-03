@@ -43,3 +43,5 @@
     uri  VARCHAR(200) NOT NULL,  
     PRIMARY KEY (host,uri)
   );
+6 安装完成后，可以使用测试数据验证功能是否正常
+https://github.com/leehomewl/nginx_log_analysis/wiki/%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE
