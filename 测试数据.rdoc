@@ -15,3 +15,6 @@
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test1.ngx_lua.com','/a/');
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
+3 测试验证：
+  #数据插入后，请确认Nginx/OpenResty的服务器是否有权限访问Influxdb 和 MySQL ，如果权限正常，可以进行验证
+  # 绑定host验证
