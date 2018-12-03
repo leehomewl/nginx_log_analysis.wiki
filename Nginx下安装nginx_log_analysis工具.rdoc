@@ -69,3 +69,6 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     #拷贝到指定的c模块路径
     cp cjson.so /opt/nginx/c_modules/
 
+  6 完成安装后，请执行数据库的初始化操作： InfluxDB&MySQL环境初始化
+  https://github.com/leehomewl/nginx_log_analysis/wiki/InfluxDB&MySQL%E7%8E%AF%E5%A2%83%E5%88%9D%E5%A7%8B%E5%8C%96
+
