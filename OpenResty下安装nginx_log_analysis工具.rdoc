@@ -1,0 +1,28 @@
+
+1 安装 openresty：
+  wget https://openresty.org/download/openresty-1.13.6.2.tar.gz
+  tar -xzvf openresty-1.13.6.2.tar.gz
+  cd openresty-1.13.6.2
+  ./configure
+  make
+  sudo make install
+
+2 创建存放Ngx_Lua模块和代码的目录：
+  #用来存放第三方resty模块:
+  mkdir -p /opt/nginx/lua_modules/
+  #用来存放日志收集的lua代码:
+  mkdir -p /opt/nginx/lua/
+
+3 下载所需要的依赖包： 
+  # 注意，建议git的开源模块都使用release版本，这样更稳定。
+  # 如果你的Nginx已经使用过下面的包了，就不需要进行安装，如果没有安装过，请安装。
+  # lua-resty-random它依赖openssl ，所以nginx需要开启--with-http_ssl_module
+  git clone https://github.com/bungle/lua-resty-random.git  
+  git clone https://github.com/cloudflare/lua-resty-logger-socket.git
+  git clone https://github.com/pintsized/lua-resty-http.git
+ 
+  # 将依赖包拷贝到对应的 nginx配置中lua_package_path 指定的位置：
+  cp -pR lua-resty-http/lib/resty/  /opt/nginx/lua_modules/
+  cp -pR lua-resty-logger-socket/lib/resty/ /opt/nginx/lua_modules/
+  cp -pR lua-resty-random/lib/resty/ /opt/nginx/lua_modules/
+  
