@@ -1,0 +1,150 @@
+为了验证日志集中存储中Mysql是否可以匹配URI的正则和精确和通配情况，我们提供了下面的简单测试。通过测试使用者也可以了解系统的数据结构。  
+1 在MySQL创建一个测试账号：
+  GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP 
+  ON nginx.* TO nginx_test@localhost IDENTIFIED BY 'ngx123456'; 
+
+2 插入测试数据：
+  # 插入的数据中，precise 代表URI要精确匹配，
+  # regex代表URI要正则匹配，
+  # wildcard代表URI要通配符匹配，适合匹配目录。
+  # 请确认数据是否成功插入MySQL。
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ( 'precise','test1.ngx_lua.com','/');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b/[0-9]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/a_pcre/[0-9a-zA-Z_-]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b_pcre/v[0-9]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test1.ngx_lua.com','/a/');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
+
+3 配置 config文件来连接influxdb 和 mysql（本次配置MySQL采用不激活状态，意思是直接使用请求的URI来存储和分析）
+  vim log_collection/config/config.lua 
+  #如果有多台Nginx需要存储日志，请将其中一台Nginx的机器hostname配置到此处，它是用来检查和更新influxdb的定时任务的，只需要一台即可
+  #如果只有一台，请配置这一台的hostname
+  #必填项
+  _M.hostname_crond = "VM_4_144_centos"
+  
+  _M.influx_config = {
+      #Influxdb的IP地址
+      host = "127.0.0.1",
+      # Influxdb的udp端口
+      port = 8089,
+      # Influxdb的数据库
+      database = "nginx",
+      #数据传输模式是udp
+      sock_type = "udp",
+     #influxdb的HTTP API端口，默认是8086，如果你修改了Influxdb中[http]的配置的HTTP启动端口，请也修改这里
+      HTTP_port = 8086,
+  
+      ###########################################
+      #下面的参数是lua-resty-logger-socket模块中的优化参数，大家可以自行添加或者使用默认
+      flush_limit = 4096,  #2k 
+      drop_limit = 3145728, # 3MB
+      periodic_flush = 1,
+      ##########################################-
+  }
+  
+  _M.mysql_config = {
+      # active 等于true，表示URI的规则存放在MySQl,日志分析时会优先使用MySQL中存在的规则，
+      # active 等于false，表示禁用MySQL配置，此时监控平台的分析URI将会是当前的精确URI，
+      # 如果你有URI需要合并成一个正则表达式的（比如 www.test.com/[0-9a-z]+.html），强烈建议你使用MySQL，
+      # 这样可以提升计算的准确性，利于数据分析和汇总
+      # 如果后期你需要使用更多此系统的功能，也强烈建议你使用MySQL存储URI的信息，
+      active = false,
+      charset = "utf8",
+      host = "127.0.0.1",
+      port = 3306,
+      database = "nginx",
+      user = "nginx_test",
+      password = "ngx123456",
+      max_packet_size = 2048 * 2048
+  }
+
+4 发送HTTP请求，验证数据存储：
+  #数据插入后，请确认Nginx/OpenResty的服务器是否有权限访问Influxdb 和 MySQL ，如果权限正常，可以进行验证
+  #访问Nginx/OpenResty
+  curl  'http://127.0.0.1:80/'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b/123?test=1'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/a_pcre/axcs123s?test=2&h=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b_pcre/v123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/asd123.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/axms.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/abcc.json'  -H 'Host: test2.ngx_lua.com'  
+  curl  'http://127.0.0.1:80/abc'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3xxxxx'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/xx?sa=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/axx?sa=121123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/bxx?sa=12assd'  -H 'Host: test1.ngx_lua.com'  
+
+5 检查InfluxDB中数据存储：
+  # 访问influxdb,shell命令行执行下面指令
+  influx -precision rfc3339
+  # 进入influxdb命令行后，切换到nginx数据库
+  >use nginx
+  # 查询数据，你会看到请求的url去掉host后和uri的都是完全一样的，这是因为MySQL没有激活，正则匹配的没有生效。
+  > select host,url,uri,upstream_time,request_time,upstream_name from nginx tz('Asia/Chongqing'); 
+  name: nginx
+  time                                host              url                               uri              upstream_time request_time upstream_name
+  ----                                ----              ---                               ---              ------------- ------------ -------------
+  2018-12-05T18:03:10.447850236+08:00 test1.ngx_lua.com test1.ngx_lua.com/                /                0.19          0.39         test_server
+  2018-12-05T18:03:11.353820318+08:00 test1.ngx_lua.com test1.ngx_lua.com/b/123           /b/123           0.433         0.634        test_server
+  2018-12-05T18:03:13.79571975+08:00  test1.ngx_lua.com test1.ngx_lua.com/a_pcre/axcs123s /a_pcre/axcs123s 0.906         1.106        test_server
+  2018-12-05T18:03:14.8292265+08:00   test1.ngx_lua.com test1.ngx_lua.com/b_pcre/v123     /b_pcre/v123     0.205         0.405        test_server
+  2018-12-05T18:03:16.235727466+08:00 test2.ngx_lua.com test2.ngx_lua.com/a/axms.html     /a/axms.html     0.154         0.354        test_server
+  2018-12-05T18:03:16.465344109+08:00 test2.ngx_lua.com test2.ngx_lua.com/a/asd123.html   /a/asd123.html   0.904         1.104        test_server
+  2018-12-05T18:03:18.877590856+08:00 test2.ngx_lua.com test2.ngx_lua.com/abcc.json       /abcc.json       0.717         0.917        test_server
+  2018-12-05T18:03:19.820889145+08:00 test2.ngx_lua.com test2.ngx_lua.com/abc             /abc             0.271         0.471        test_server
+  2018-12-05T18:03:20.180163877+08:00 test3.ngx_lua.com test3.ngx_lua.com/                /                0.683         0.883        test_server
+  2018-12-05T18:03:21.966808709+08:00 test3.ngx_lua.com test3.ngx_lua.com/test3xxxxx      /test3xxxxx      0.433         0.634        test_server
+  2018-12-05T18:03:23.51615622+08:00  test3.ngx_lua.com test3.ngx_lua.com/test3           /test3           0.675         0.876        test_server
+  2018-12-05T18:03:24.181125595+08:00 test1.ngx_lua.com test1.ngx_lua.com/xx              /xx              0.949         1.149        test_server
+  2018-12-05T18:03:26.525200202+08:00 test1.ngx_lua.com test1.ngx_lua.com/axx             /axx             0.995         1.196        test_server
+  2018-12-05T18:03:28.292294361+08:00 test1.ngx_lua.com test1.ngx_lua.com/bxx             /bxx             0.996         1.196        test_server
+
+
+6  激活MySQL存储URI规则，请修改配置：vim log_collection/config/config.lua ，重载Nginx/OpenResty配置。
+   mysql_config 中 active = true
+ 
+7  再次测试验证，
+  #Nginx/OpenResty 需要在一分钟左右同步MySQL的数据到Nginx/OpenResty 内存，请耐心等待后，在执行下面的测试请求。
+  curl  'http://127.0.0.1:80/'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b/123?test=1'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/a_pcre/axcs123s?test=2&h=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/b_pcre/v123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/asd123.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/a/axms.html'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/abcc.json'  -H 'Host: test2.ngx_lua.com'  
+  curl  'http://127.0.0.1:80/abc'  -H 'Host: test2.ngx_lua.com'
+  curl  'http://127.0.0.1:80/'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3xxxxx'  -H 'Host: test3.ngx_lua.com'
+  curl  'http://127.0.0.1:80/test3'  -H 'Host: test3.ngx_lua.com'
+ 
+  #下面插入的几条是没有在MySQL中配置的URI，因此在数据收集中，这些日志将不会进行计算和分析，它们的URI将会是null
+  curl  'http://127.0.0.1:80/xx?sa=12'  -H 'Host: test1.ngx_lua.com' 
+  curl  'http://127.0.0.1:80/axx?sa=121123'  -H 'Host: test1.ngx_lua.com'
+  curl  'http://127.0.0.1:80/bxx?sa=12assd'  -H 'Host: test1.ngx_lua.com'  
+
+8 查询InfluxDB的数据：
+  #此时的数据可以看到，url的字段中有部分URI被归类到了正则表达式或者目录下，并且有部分URI显示的是null。
+  > select host,url,uri,upstream_time,request_time,upstream_name from nginx order by time tz('Asia/Chongqing') ; 
+  name: nginx
+  time                                host              url                                     uri              upstream_time request_time upstream_name
+  ----                                ----              ---                                     ---              ------------- ------------ -------------
+  2018-12-05T18:31:14.247603133+08:00 test1.ngx_lua.com test1.ngx_lua.com/                      /                0.782         0.982        test_server
+  2018-12-05T18:31:15.891443622+08:00 test1.ngx_lua.com test1.ngx_lua.com/b/[0-9]+              /b/123           0.255         0.455        test_server
+  2018-12-05T18:31:16.451113507+08:00 test1.ngx_lua.com test1.ngx_lua.com/a_pcre/[0-9a-zA-Z_-]+ /a_pcre/axcs123s 0.555         0.755        test_server
+  2018-12-05T18:31:17.277162065+08:00 test1.ngx_lua.com test1.ngx_lua.com/b_pcre/v[0-9]+        /b_pcre/v123     0.845         1.045        test_server
+  2018-12-05T18:31:18.798681923+08:00 test2.ngx_lua.com test2.ngx_lua.com/*                     /a/asd123.html   0.344         0.544        test_server
+  2018-12-05T18:31:19.295688311+08:00 test2.ngx_lua.com test2.ngx_lua.com/*                     /a/axms.html     0.071         0.271        test_server
+  2018-12-05T18:31:21.244264078+08:00 test2.ngx_lua.com test2.ngx_lua.com/*                     /abcc.json       0.826         1.026        test_server
+  2018-12-05T18:31:22.797030109+08:00 test2.ngx_lua.com test2.ngx_lua.com/*                     /abc             0.506         0.706        test_server
+  2018-12-05T18:31:23.127769681+08:00 test3.ngx_lua.com test3.ngx_lua.com/                      /                0.077         0.277        test_server
+  2018-12-05T18:31:24.127769681+08:00 test3.ngx_lua.com test3.ngx_lua.com/                      /test3xxxxx      0.077         0.277        test_server
+  2018-12-05T18:31:25.893991199+08:00 test3.ngx_lua.com test3.ngx_lua.com/                      /test3           0.557         0.757        test_server
+  2018-12-05T18:31:26.481814199+08:00 test1.ngx_lua.com null                                    /xx              0.873         1.073        test_server
+  2018-12-05T18:31:27.269975281+08:00 test1.ngx_lua.com null                                    /axx             0.044         0.245        test_server
+  2018-12-05T18:31:29.715652624+08:00 test1.ngx_lua.com null                                    /bxx             0.995         1.196        test_server
+
+
+
