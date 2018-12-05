@@ -1,10 +1,12 @@
-为了验证日志集中存储中Mysql是否可以匹配URI的正则和精确和通配情况，我们提供了下面的简单测试。通过测试使用者也可以了解系统的数据结构。  
+我们提供了下面的简单测试。
+  通过测试使用者也可以了解存储的数据结构。请确保InfluxDB&MySQL环境初始化已经完成  
 1 在MySQL创建一个测试账号：
   GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP 
   ON nginx.* TO nginx_test@localhost IDENTIFIED BY 'ngx123456'; 
 
-2 插入测试数据：
-  # 插入的数据中，precise 代表URI要精确匹配，
+2 往MySQL插入测试数据：
+  # 插入的数据是一些URL的规则，
+  # precise 代表URI要精确匹配，
   # regex代表URI要正则匹配，
   # wildcard代表URI要通配符匹配，适合匹配目录。
   # 请确认数据是否成功插入MySQL。
@@ -16,7 +18,7 @@
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
 
-3 配置 config文件来连接influxdb 和 mysql（本次配置MySQL采用不激活状态，意思是直接使用请求的URI来存储和分析）
+3 配置nginx_log_analysis中的config文件，用来连接influxdb 和 mysql（本次配置中MySQL采用不激活状态，意味着使用请求的原始URI来存储和分析）
   vim log_collection/config/config.lua 
   #如果有多台Nginx需要存储日志，请将其中一台Nginx的机器hostname配置到此处，它是用来检查和更新influxdb的定时任务的，只需要一台即可
   #如果只有一台，请配置这一台的hostname
@@ -49,7 +51,7 @@
       # 如果你有URI需要合并成一个正则表达式的（比如 www.test.com/[0-9a-z]+.html），强烈建议你使用MySQL，
       # 这样可以提升计算的准确性，利于数据分析和汇总
       # 如果后期你需要使用更多此系统的功能，也强烈建议你使用MySQL存储URI的信息，
-      active = false,
+      active = false, --禁止激活MySQL，不读取数据规则。
       charset = "utf8",
       host = "127.0.0.1",
       port = 3306,
@@ -81,7 +83,7 @@
   # 访问influxdb,shell命令行执行下面指令
   influx -precision rfc3339
   # 进入influxdb命令行后，切换到nginx数据库
-  >use nginx
+  > use nginx
   # 查询数据，你会看到请求的url去掉host后和uri的都是完全一样的，这是因为MySQL没有激活，正则匹配的没有生效。
   > select host,url,uri,upstream_time,request_time,upstream_name from nginx tz('Asia/Chongqing'); 
   name: nginx
