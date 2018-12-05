@@ -26,10 +26,12 @@ Nginx_log_analysis工具工具支持如下的Nginx版本（取决于目前Ngx_Lu
     wget http://nginx.org/download/nginx-1.12.2.tar.gz
     git clone https://github.com/simpl/ngx_devel_kit.git
     git clone https://github.com/openresty/lua-nginx-module.git
+    git clone https://github.com/openresty/headers-more-nginx-module.git
     tar -zxvf nginx-1.12.2.tar.gz
     #编译的模块和参数必须包含，如果你有其他的模块和参数要添加，请依次添加进去即可。
     cd nginx-1.12.2/   
-   ./configure  --prefix=/usr/local/nginx --with-http_ssl_module --add-module=/opt/soft/ngx_devel_kit --add-module=/opt/soft/lua-nginx-module --with-ld-opt=-Wl,-rpath,/usr/local/lib 
+   ./configure  --prefix=/usr/local/nginx --with-http_ssl_module --add-module=/opt/soft/ngx_devel_kit --add-module=/opt/soft/lua-nginx-module --with-ld-opt=-Wl,-rpath,/usr/local/lib  --add-module=/opt/soft/headers-more-nginx-module
+
     make && make install
   
   3 创建存放Ngx_Lua模块和代码的目录：
