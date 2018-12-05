@@ -2,6 +2,9 @@ git代码
 
 修改Nginx/OpenResty配置文件
 
+如果是  OpenResty可以注释掉如下  lua_package_cpath "/opt/nginx/c_modules/?.so;;";
+
+
 获取upstream名字，$proxy_host 
 
 
