@@ -1,0 +1,66 @@
+1 下载 nginx_log_analysis项目  
+   git clone https://github.com/leehomewl/nginx_log_analysis 
+2  将代码拷贝到下面的目录：    
+   cp -pR nginx_log_analysis/log_collection/ /opt/nginx/lua
+3  修改Nginx/OpenResty的conf配置文件
+   注意： 由于源生Nginx下无法通过Ngx_Lua获取到$proxy_host变量，所以通过设置请求头的方式来进行获取，
+   这会导致响应头中出现Upstream-Name，如果使用者介意Upstream-Name响应头传出，可以注释掉，但是日志中就无法记录upstream的名字了。
+   在http块添加如下代码：
+
+   http{
+      include /opt/nginx/lua/log_collection/nginx_conf/http_block.conf;
+      more_set_headers "Upstream-Name: $proxy_host";
+   }
+4 OpenResty中的注意事项
+  OpenResty已经集成了cjson，所以使用者可以在 
+  /opt/nginx/lua/log_collection/nginx_conf/http_block.conf 文件中注释掉下面这行：
+  lua_package_cpath "/opt/nginx/c_modules/?.so;;";
+
+5 配置config连接 MySQL和InfluxDB
+  编辑文件 vim /opt/nginx/lua/log_collection/config/config.lua
+  请务必修改如下几个配置 hostname_crond，influx_config，mysql_config ，这样才会让服务正常运行。
+  修改配置：
+  
+  --如果有多台Nginx需要存储日志，请将其中一台Nginx的机器hostname配置到此处，它是用来检查和更新influxdb的定时任务的，只需要一台即可
+  --如果只有一台，请配置这一台的hostname
+  --必填项
+  _M.hostname_crond = ""
+  
+  _M.influx_config = {
+      --Influxdb的IP地址
+      host = "",
+      -- Influxdb的数据库
+      database = "",
+      -- Influxdb的udp端口
+      port = 8089,
+      --数据传输模式是udp
+      sock_type = "udp",
+     --influxdb的HTTP API端口，默认是8086，如果你修改了Influxdb中[http]的配置的HTTP启动端口，请也修改这里
+      HTTP_port = 8086,
+  
+      --------------------------------------------------------------------------------------
+      --下面的参数是lua-resty-logger-socket模块中的优化参数，大家可以自行添加或者使用默认
+      flush_limit = 4096,  --2k 
+      drop_limit = 3145728, -- 3MB
+      periodic_flush = 1,
+      -------------------------------------------------------------------------------------
+  }
+  
+  _M.mysql_config = {
+      -- active 等于true，表示URI的规则存放在MySQl,日志分析时会优先使用MySQL中存在的规则，
+      -- active 等于false，表示禁用MySQL配置，此时监控平台的分析URI将会是当前的精确URI，
+      -- 如果你有URI需要合并成一个正则表达式的（比如 www.test.com/[0-9a-z]+.html），强烈建议你使用MySQL，
+      -- 这样可以提升计算的准确性，利于数据分析和汇总
+      -- 如果后期你需要使用更多此系统的功能，也强烈建议你使用MySQL存储URI的信息，
+      host = "",
+      port = ,
+      database = "",
+      user = "",
+      password = "",
+      active = true,
+      charset = "utf8",
+      max_packet_size = 2048 * 2048
+  }
+  配置完成后，reload 配置。
+6  安装完成后，可以使用测试数据验证功能是否正常
+https://github.com/leehomewl/nginx_log_analysis/wiki/%E9%AA%8C%E8%AF%81%E6%A8%A1%E5%9D%97%E5%AE%89%E8%A3%85%E6%98%AF%E5%90%A6%E6%88%90%E5%8A%9F
