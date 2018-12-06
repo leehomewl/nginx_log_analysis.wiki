@@ -19,6 +19,8 @@
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
 
 3 配置nginx_log_analysis中的config文件，用来连接influxdb 和 mysql（本次配置中MySQL采用不激活状态，意味着使用请求的原始URI来存储和分析）
+  先将https://github.com/leehomewl/nginx_log_analysis/blob/master/test/test.nginx.conf 的文件作为nginx.conf的启动配置。
+  
   vim log_collection/config/config.lua 
   #如果有多台Nginx需要存储日志，请将其中一台Nginx的机器hostname配置到此处，它是用来检查和更新influxdb的定时任务的，只需要一台即可
   #如果只有一台，请配置这一台的hostname
