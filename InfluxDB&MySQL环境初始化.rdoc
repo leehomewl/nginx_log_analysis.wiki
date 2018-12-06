@@ -43,3 +43,5 @@
     uri  VARCHAR(200) NOT NULL,  
     PRIMARY KEY (host,uri)
   );
+
+6 初始化完成后，请配置Nginx或OpenResty的conf文件
