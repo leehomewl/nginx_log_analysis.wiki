@@ -1,0 +1,40 @@
+目前的版本不太适合简单的添加自定义变量，但也不复杂，请用户使用如下操作  
+    
+1 vim /opt/nginx/lua/log_collection/lua_script/module/get_ngx_var.lua  
+  找到 函数 _G.concat_fields添加的时候如下操作：  
+  找到     local upstream_cache_status = ngx.var.upstream_cache_status or ''
+  找到后，在下面添加你自定义的变量，比如你定义的变量是 htpx，就配置成如下：
+  local htpx= ngx.var.htpxor ''
+ 
+
+2 在此函数的下面找到 ：
+    local fields_list = {}
+    for i, v in pairs(fields) do
+        if v == "upstream_time"  then
+            fields_list[i] =  v .. '=' .. upstream_time
+  找到后， 请在后面最加一个elseif的语法
+  配置如下：
+  elseif v == "htpx" then
+     fields_list[i] =  v .. '=' .. htpx
+
+3  最后在修改vim /opt/nginx/lua/log_collection/config/config.lua 
+  _M.fields = {
+    "server_ip_port",
+    "find_lru_res",
+    "upstream_time",
+    "upstream_status",
+    "upstream_addr",
+    "http_user_agent",
+    "uri",
+    "args",
+    "http_referer",
+    "remote_addr",
+    "request_length",
+    "scheme",
+    "request_method",
+    "time_local",
+    "request_time",
+    "htpx",  -- 添加新的自定义变量
+}
+
+4 重载Nginx配置生效
