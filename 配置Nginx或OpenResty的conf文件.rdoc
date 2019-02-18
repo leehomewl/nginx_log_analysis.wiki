@@ -12,7 +12,7 @@
       more_set_headers "Upstream-Name: $proxy_host";
    }
 4 OpenResty中的注意事项
-  OpenResty已经集成了cjson，所以使用者可以在 
+  如果你使用的是OpenResty，它已经集成了cjson，所以使用者可以在 
   /opt/nginx/lua/log_collection/nginx_conf/http_block.conf 文件中注释掉下面这行：
   lua_package_cpath "/opt/nginx/c_modules/?.so;;";
 
