@@ -35,17 +35,15 @@
 
 5 MySQL初始化：
   #MySQL属于定时获取数据，不会占用服务资源，给个最小的使用环境即可，下面是创建数据库和表
-  create database nginx  CHARACTER SET = 'utf8'  COLLATE = 'utf8_general_ci';
-  USE nginx;
-  create table nginx_var_information  (
-    uri_type varchar(20)  not null,
-    host   varchar(50)   not null,
-    uri    varchar(200) not null ,
-    catch_disaster tinyint   not null,
-    switch_percentage tinyint Default 0  not null ,
-    DT_status tinyint Default 0  not null ,
-    switch_version  tinyint Default 0 not null
-  );
-  create unique index host_uri on nginx_var_information(host, uri);
+   create table nginx_var_information  (
+       uri_type varchar(20)  not null,
+       host   varchar(50)   not null,
+       uri    varchar(200) not null ,
+       catch_disaster tinyint   not null,
+       switch_percentage tinyint Default 0  not null ,
+       DT_status tinyint Default 0  not null ,
+       switch_version smallint Default 0 not null
+   );
+   create unique index host_uri on nginx_var_information(host, uri);
 
 6 初始化完成后，请配置Nginx或OpenResty的conf文件
