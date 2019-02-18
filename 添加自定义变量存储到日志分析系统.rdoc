@@ -4,7 +4,7 @@
   找到 函数 _G.concat_fields添加的时候如下操作：  
   找到     local upstream_cache_status = ngx.var.upstream_cache_status or ''
   找到后，在下面添加你自定义的变量，比如你定义的变量是 htpx，就配置成如下：
-  local htpx= ngx.var.htpxor ''
+  local htpx= ngx.var.htpx  or  ''
  
 
 2 在此函数的下面找到 ：
