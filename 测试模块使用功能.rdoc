@@ -9,14 +9,14 @@
   # precise 代表URI要精确匹配，
   # regex代表URI要正则匹配，
   # wildcard代表URI要通配符匹配，适合匹配目录。
-  # 请确认数据是否成功插入MySQL。
+  # 请确认数据是否成功插入MySQL。  (regex属性的正则表达式需要在末尾加上 $ ，避免出现匹配过多的现象，如果你需要匹配更多，建议使用wildcard)
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ( 'precise','test1.ngx_lua.com','/');
-  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b/[0-9]+');
-  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/a_pcre/[0-9a-zA-Z_-]+');
-  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b_pcre/v[0-9]+');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b/[0-9]+$');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/a_pcre/[0-9a-zA-Z_-]+$');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('regex','test1.ngx_lua.com','/b_pcre/v[0-9]+$');
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test1.ngx_lua.com','/a/');
   INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test2.ngx_lua.com','/*');
-  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/');
+  INSERT INTO nginx_var_information ( uri_type, host ,uri ) VALUES  ('wildcard','test3.ngx_lua.com','/*');
 
 3 配置nginx_log_analysis中的config文件，用来连接influxdb 和 mysql（本次配置中MySQL采用不激活状态，意味着使用请求的原始URI来存储和分析）
   先将https://github.com/leehomewl/nginx_log_analysis/blob/master/test/test.nginx.conf 的文件作为nginx.conf的启动配置。
