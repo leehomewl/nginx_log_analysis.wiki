@@ -150,5 +150,5 @@
   2018-12-05T18:31:27.269975281+08:00 test1.ngx_lua.com null                                    /axx             0.044         0.245        test_server
   2018-12-05T18:31:29.715652624+08:00 test1.ngx_lua.com null                                    /bxx             0.995         1.196        test_server
 
-
+9 如果nginx配置不是很明白，可以参考 https://github.com/leehomewl/nginx_log_analysis/blob/master/test/nginx.conf 文件。
 
