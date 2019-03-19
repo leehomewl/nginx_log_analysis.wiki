@@ -35,6 +35,7 @@
 
 5 MySQL初始化：
   #MySQL属于定时获取数据，不会占用服务资源，给个最小的使用环境即可，下面是创建数据库和表
+   CREATE DATABASE IF NOT EXISTS nginx default charset utf8 COLLATE utf8_general_ci; 
    create table nginx_var_information  (
        uri_type varchar(20)  not null,
        host   varchar(50)   not null,
