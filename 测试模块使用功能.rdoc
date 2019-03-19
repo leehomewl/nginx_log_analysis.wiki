@@ -31,7 +31,7 @@
       #Influxdb的IP地址
       host = "127.0.0.1",
       # Influxdb的udp端口
-      port = 8089,
+      port = 8911,
       # Influxdb的数据库
       database = "nginx",
       #数据传输模式是udp
