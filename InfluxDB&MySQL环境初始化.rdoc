@@ -46,5 +46,7 @@
        switch_version smallint Default 0 not null
    );
    create unique index host_uri on nginx_var_information(host, uri);
+   如果你的uri ， 有大小写区分的，建议配置：
+   ALTER TABLE nginx_var_information   MODIFY COLUMN uri VARCHAR(200) BINARY CHARACTER SET utf8 COLLATE utf8_bin DEFAULT NULL;
 
 6 初始化完成后，请配置Nginx或OpenResty的conf文件
